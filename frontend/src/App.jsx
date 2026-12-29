@@ -3,6 +3,9 @@ import { AnimatePresence, motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import Lenis from 'lenis';
 
+// Global Error Boundary
+import ErrorBoundary from './components/ErrorBoundary';
+
 // Shared Authentication Context & Protected Routes
 import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './routes/ProtectedRoute';
@@ -36,24 +39,28 @@ import BodyResultsPage from './modules/body_analysis/components/ResultsPage';
 import ColorAnalysisExperience from './modules/color_analysis/components/ColorAnalysisExperience';
 import ColorResultsPage from './modules/color_analysis/components/ColorResultsPage';
 
+const normalizePath = (pathStr) => {
+  if (!pathStr) return 'home';
+  let clean = pathStr.toLowerCase().trim().replace(/\/$/, '');
+  clean = clean.replace(/_/g, '-');
+  
+  if (clean === '/analysis-selection' || clean === '/analysis') return 'analysis-selection';
+  if (clean === '/dashboard') return 'dashboard';
+  if (clean === '/body-analysis') return 'body-analysis';
+  if (clean === '/body-analysis/measurements' || clean === '/body-analysis/manual') return 'body-analysis-measurements';
+  if (clean === '/body-analysis/photo-analysis' || clean === '/body-analysis/photo') return 'body-analysis-photo';
+  if (clean === '/results') return 'results';
+  if (clean === '/color-analysis') return 'color-analysis';
+  if (clean === '/color-analysis/results') return 'color-results';
+  if (clean === '/login') return 'login';
+  if (clean === '/register') return 'register';
+  return 'home';
+};
+
 function AppContent() {
   const { user, isAuthenticated, logout } = useAuth();
 
-  const [screen, setScreenState] = useState(() => {
-    const path = window.location.pathname;
-    if (path === '/analysis-selection') return 'analysis-selection';
-    if (path === '/dashboard') return 'dashboard';
-    if (path === '/body-analysis') return 'body-analysis';
-    if (path === '/body-analysis/measurements') return 'body-analysis-measurements';
-    if (path === '/body-analysis/photo-analysis') return 'body-analysis-photo';
-    if (path === '/analysis') return 'analysis-selection';
-    if (path === '/results') return 'results';
-    if (path === '/color-analysis') return 'color-analysis';
-    if (path === '/color-analysis/results') return 'color-results';
-    if (path === '/login') return 'login';
-    if (path === '/register') return 'register';
-    return 'home';
-  });
+  const [screen, setScreenState] = useState(() => normalizePath(window.location.pathname));
 
   const setScreen = (newScreen) => {
     setScreenState(newScreen);
@@ -79,19 +86,7 @@ function AppContent() {
 
   useEffect(() => {
     const handlePopState = () => {
-      const path = window.location.pathname;
-      if (path === '/analysis-selection') setScreenState('analysis-selection');
-      else if (path === '/dashboard') setScreenState('dashboard');
-      else if (path === '/body-analysis') setScreenState('body-analysis');
-      else if (path === '/body-analysis/measurements') setScreenState('body-analysis-measurements');
-      else if (path === '/body-analysis/photo-analysis') setScreenState('body-analysis-photo');
-      else if (path === '/analysis') setScreenState('analysis');
-      else if (path === '/results') setScreenState('results');
-      else if (path === '/color-analysis') setScreenState('color-analysis');
-      else if (path === '/color-analysis/results') setScreenState('color-results');
-      else if (path === '/login') setScreenState('login');
-      else if (path === '/register') setScreenState('register');
-      else setScreenState('home');
+      setScreenState(normalizePath(window.location.pathname));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -170,7 +165,7 @@ function AppContent() {
   };
 
   return (
-    <>
+    <ErrorBoundary>
       <div className="noise-overlay" />
       <div className="vignette" />
 
@@ -375,7 +370,7 @@ function AppContent() {
 
         {screen !== 'login' && screen !== 'register' && <Footer setScreen={setScreen} />}
       </div>
-    </>
+    </ErrorBoundary>
   );
 }
 
@@ -386,5 +381,3 @@ export default function App() {
     </AuthProvider>
   );
 }
-
-

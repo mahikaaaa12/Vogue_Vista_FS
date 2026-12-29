@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 
 export default function Button({
@@ -18,6 +18,7 @@ export default function Button({
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
+    whiteSpace: 'nowrap',
     gap: '0.5rem',
     fontFamily: "'Space Grotesk', sans-serif",
     fontWeight: 600,

@@ -227,6 +227,7 @@ p {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  white-space: nowrap;
   padding: 1.1rem 2.4rem;
   background-color: var(--text-primary);
   color: var(--bg-primary);
@@ -270,6 +271,7 @@ p {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  white-space: nowrap;
   padding: 1.1rem 2.4rem;
   background-color: transparent;
   color: var(--text-primary);
@@ -465,12 +467,14 @@ footer, section {
   color: var(--text-primary);
   transition: all 0.4s var(--transition-lux);
 }
-
+[data-theme='dark'] .btn-lux-outline::before, .dark .btn-lux-outline::before {
+  display: none;
+}
 [data-theme='dark'] .btn-lux-outline:hover, .dark .btn-lux-outline:hover {
   background-color: rgba(255, 255, 255, 0.18);
   border-color: var(--accent-gold);
   box-shadow: 0 15px 35px rgba(212, 176, 106, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  color: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 /* Glass inputs */

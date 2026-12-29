@@ -302,6 +302,32 @@ function HologramCylinder() {
   );
 }
 
+class PortalCanvasErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(err) {
+    console.warn("Portal Canvas 3D Error Boundary caught:", err);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="w-full h-[450px] md:h-[520px] bg-transparent flex flex-col items-center justify-center p-8 text-center relative overflow-hidden">
+          <span className="font-accent text-xs tracking-widest text-lux-gold uppercase animate-pulse">SCANNER STANDBY</span>
+          <p className="font-ui font-light text-sm text-lux-text-muted mt-2">
+            3D visualizer active in 2D fallback mode.
+          </p>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function CylinderScannerVisual() {
   const [webGLAvailable] = useState(() => {
     try {
@@ -329,13 +355,15 @@ function CylinderScannerVisual() {
 
   return (
     <div className="w-full h-[450px] md:h-[550px] relative overflow-hidden bg-transparent">
-      <Canvas style={{ background: 'transparent' }} gl={{ alpha: true }} camera={{ position: [0, 0, 3.2], fov: 50 }}>
-        <ambientLight intensity={1.5} />
-        <directionalLight position={[5, 10, 5]} intensity={2.0} />
-        <spotLight position={[0, 10, 0]} intensity={1.5} color="#C6A16A" />
-        <HologramCylinder />
-        <OrbitControls enableZoom={false} enablePan={false} maxPolarAngle={Math.PI / 1.8} minPolarAngle={Math.PI / 2.2} />
-      </Canvas>
+      <PortalCanvasErrorBoundary>
+        <Canvas style={{ background: 'transparent' }} gl={{ alpha: true }} camera={{ position: [0, 0, 3.2], fov: 50 }}>
+          <ambientLight intensity={1.5} />
+          <directionalLight position={[5, 10, 5]} intensity={2.0} />
+          <spotLight position={[0, 10, 0]} intensity={1.5} color="#C6A16A" />
+          <HologramCylinder />
+          <OrbitControls enableZoom={false} enablePan={false} maxPolarAngle={Math.PI / 1.8} minPolarAngle={Math.PI / 2.2} />
+        </Canvas>
+      </PortalCanvasErrorBoundary>
 
       {/* Floating text description */}
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center p-6 select-none">

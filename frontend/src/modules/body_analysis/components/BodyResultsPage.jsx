@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Download, Sparkles, Heart, Share2, Layers, CheckCircle } from 'lucide-react';
-import ThreeDViewer from './ThreeDViewer';
+import ThreeDViewer from '../../../components/ThreeDViewer';
 
 const PALETTES = {
   Autumn: [

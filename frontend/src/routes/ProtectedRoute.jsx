@@ -1,13 +1,16 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 
 export default function ProtectedRoute({ children, setScreen }) {
   const { isAuthenticated } = useAuth();
 
-  if (!isAuthenticated) {
-    if (setScreen) {
+  useEffect(() => {
+    if (!isAuthenticated && setScreen) {
       setScreen('login');
     }
+  }, [isAuthenticated, setScreen]);
+
+  if (!isAuthenticated) {
     return (
       <div style={{ padding: '4rem 2rem', textAlign: 'center', color: 'var(--text-primary)' }}>
         <h2>Session Required</h2>

@@ -1,7 +1,7 @@
 """
 End-to-end inference pipeline.
 
-    bytes/file → preprocess → landmarks → features → classifier → result
+    bytes/file -> preprocess -> landmarks -> features -> classifier -> result
 
 Each stage is independently testable and replaceable (e.g. swap
 MediaPipe for Detectron2 by editing `landmarks.py` only).
@@ -13,14 +13,15 @@ import logging
 from ml_service.image_models.feature_extraction import landmarks as lm_mod
 from ml_service.measurement_models.feature_engineering import features as feat_mod
 from ml_service.measurement_models.classifiers import classifier
-from ml_service.image_models.preprocessing import image_transforms
 from ml_service.shared.exceptions import PreprocessingError, ModelNotTrainedError
 from . import preprocessing
 
 logger = logging.getLogger(__name__)
 
+
 class PipelineError(Exception):
     pass
+
 
 def run(file_obj, gender="female") -> dict:
     t0 = time.perf_counter()
@@ -43,6 +44,7 @@ def run(file_obj, gender="female") -> dict:
         raise PipelineError(f"Analysis failed: {e}")
 
     elapsed_ms = int((time.perf_counter() - t0) * 1000)
+    label = prediction.get("predicted_shape") or prediction.get("label", "unknown")
     return {
         "landmarks": raw,
         "measurements": {
@@ -64,7 +66,9 @@ def run(file_obj, gender="female") -> dict:
             "midline_offset": derived["midline_offset"],
             "avg_visibility": derived["landmark_confidence"],
         },
-        "predicted_shape": prediction["predicted_shape"],
+        "body_shape": label,
+        "shape": label,
+        "predicted_shape": label,
         "confidence": prediction["confidence"],
         "probabilities": prediction["probabilities"],
         "processing_ms": elapsed_ms,

@@ -118,8 +118,9 @@ const UNIVERSAL_COLORS = [
 ];
 
 export default function ResultsPage({ userProfile, setUserProfile, setScreen }) {
-  const activeUndertoneKey = userProfile?.undertone || 'Warm';
-  const data = UNDERTONE_DATA[activeUndertoneKey];
+  const rawUndertone = userProfile?.undertone || 'Warm';
+  const activeUndertoneKey = rawUndertone.charAt(0).toUpperCase() + rawUndertone.slice(1).toLowerCase();
+  const data = UNDERTONE_DATA[activeUndertoneKey] || UNDERTONE_DATA[rawUndertone] || UNDERTONE_DATA.Warm;
 
   const [copiedId, setCopiedId] = useState(null);
   const [saveStatus, setSaveStatus] = useState(userProfile?.saved ? 'saved' : 'idle');

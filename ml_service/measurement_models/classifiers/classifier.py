@@ -8,6 +8,7 @@ Uses ModelLoader to load models lazily through the centralized shared loader.
 from __future__ import annotations
 import numpy as np
 import logging
+import sklearn
 from ml_service.shared.config import MLConfig
 from ml_service.shared.constants import FEATURE_KEYS
 from ml_service.shared.model_loader import ModelLoader
@@ -55,7 +56,8 @@ def predict(feature_dict: dict, gender: str = "female", use_rules: bool = False)
         # Graceful fallback heuristic if no classifier joblib model is present
         return _fallback_prediction(feature_dict, gender)
 
-    probs = model.predict_proba(x)[0]
+    with sklearn.config_context(assume_finite=True):
+        probs = model.predict_proba(x)[0]
     # Handle both pipeline and direct estimator classes_ attribute access
     if hasattr(model, "classes_"):
         classes = list(model.classes_)

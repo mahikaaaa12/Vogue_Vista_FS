@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Layers, Eye } from 'lucide-react';
-import ThreeDViewer from './ThreeDViewer';
+import ThreeDViewer from '../../../components/ThreeDViewer';
 
 const LOOKBOOK_ITEMS = [
   {

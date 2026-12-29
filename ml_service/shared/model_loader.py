@@ -15,10 +15,9 @@ All models MUST be loaded through ModelLoader.load_model(...).
 import os
 from pathlib import Path
 import threading
-from typing import Any, Union, Optional
+from typing import Any, Union, Optional, Iterable
 import joblib
 import pickle
-import torch
 
 from .logger import get_logger
 from .exceptions import ModelLoadError, ModelNotTrainedError
@@ -28,7 +27,7 @@ logger = get_logger("ModelLoader")
 
 
 class ModelLoader:
-    """Thread-safe Singleton Model Loader with automatic device detection and caching."""
+    """Thread-safe Singleton Model Loader with lazy PyTorch import and caching."""
     _instance = None
     _lock = threading.Lock()
 
@@ -37,13 +36,32 @@ class ModelLoader:
             if cls._instance is None:
                 cls._instance = super().__new__(cls)
                 cls._instance._cache = MLCache()
-                cls._instance._device = "cuda" if torch.cuda.is_available() else "cpu"
-                logger.info("Initialized ModelLoader on device: %s", cls._instance._device)
+                cls._instance._device = None
+                logger.info("Initialized ModelLoader singleton")
         return cls._instance
 
     @property
     def device(self) -> str:
+        if self._device is None:
+            try:
+                import torch
+                self._device = "cuda" if torch.cuda.is_available() else "cpu"
+            except Exception:
+                self._device = "cpu"
         return self._device
+
+    def preload_models(self, model_paths: Iterable[Union[str, Path]]) -> dict[str, bool]:
+        """Preload model artifacts once at startup without failing if optional files are missing."""
+        status: dict[str, bool] = {}
+        for mp_path in model_paths:
+            key = str(mp_path)
+            try:
+                self.load_model(mp_path)
+                status[key] = True
+            except Exception as exc:
+                logger.warning("Preload skipped for %s: %s", mp_path, exc)
+                status[key] = False
+        return status
 
     def load_model(
         self,
@@ -97,7 +115,8 @@ class ModelLoader:
                     with open(path, "rb") as f:
                         model = pickle.load(f)
                 elif model_type in {"pytorch", "torchscript"}:
-                    device = self._device if map_to_device else "cpu"
+                    import torch
+                    device = self.device if map_to_device else "cpu"
                     try:
                         # Try loading state dict or model object
                         model = torch.load(path, map_location=device)

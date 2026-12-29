@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Upload, Cpu, Check, AlertCircle, Maximize2 } from 'lucide-react';
-import ThreeDViewer from './ThreeDViewer';
+import ThreeDViewer from '../../../components/ThreeDViewer';
 
 export default function AnalysisExperience({ onScanComplete }) {
   const [photo, setPhoto] = useState(null);
